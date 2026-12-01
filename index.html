@@ -2073,7 +2073,7 @@ function a08Intraday(){
  const yAt=k=>{const kk=yKeys.filter(x=>x<=k).pop();return kk?{k:kk,q:sumOf(yR[kk])}:null};
  const hm=k=>k.replace(':','.')+' น.',p0=v=>v==null?'—':fmt(v,0)+'%';
  const thD=d=>thDate(d,{day:'numeric',month:'short',year:'2-digit'});
- const head=`<div class="a8i-head"><h2>ยอดระหว่างวัน · Galaxy A08 4G 4/64GB</h2><p class="note">${esc(thD(day))} · บันทึกทุกครั้งที่อัปเดต (รอบ 14.00 / 16.00 / 18.00 น. และสิ้นวัน) · ${fmt(focus.length)} สาขา · เป้าวันนี้ ${fmt(TGd,0)} เครื่อง</p></div>`;
+ const head=`<div class="a8i-head"><h2>ยอดระหว่างวัน · Galaxy A08 4G 4/64GB</h2><p class="note">${esc(thD(day))} · บันทึกทุกครั้งที่อัปเดต (รอบ 14.00 / 16.00 / 18.00 น. และสิ้นวัน 21.30 น.) · ${fmt(focus.length)} สาขา · เป้าวันนี้ ${fmt(TGd,0)} เครื่อง</p></div>`;
  if(!keys.length)return `<section class="panel a8intra">${head}<p class="a8-empty">ยังไม่มีรอบอัปเดตระหว่างวันของวันนี้ · จะเริ่มบันทึกตั้งแต่รอบถัดไป</p></section>`;
  const tg=focus.filter(s=>(tgt.get(s.code)||0)>0);
  const rows=keys.map((k,i)=>{const m=rounds[k],q=sumOf(m),prev=i?sumOf(rounds[keys[i-1]]):0,y=yAt(k),sold=focus.filter(s=>(m[s.code]||0)>0).length,tgNs=tg.filter(s=>!(m[s.code]||0)).length;return {k,q,inc:q-prev,y,sold,ns:focus.length-sold,tgNs}});
