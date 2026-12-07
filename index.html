@@ -1850,7 +1850,8 @@ function a08BoardPage(){
  const prevQ=prevMap?focus.reduce((t,x)=>t+(prevMap[x.code]||0),0):null;
  const nn=v=>Math.abs(v-Math.round(v))<0.05?fmt(Math.round(v)):t1(v),tm=(rec.time||'—').replace(':','.');
  const fset=new Set(focus.map(x=>x.code)),dayMap=d=>d<=(R0.asOf||'')?(R0.days[d]||{}):((B.days[d]&&B.days[d].sales)||{});
- let mtdQ=0;for(let i=1;i<=+day.slice(-2);i++){const m=dayMap(mo+'-'+String(i).padStart(2,'0'));for(const [c,q] of Object.entries(m))if(fset.has(c))mtdQ+=q}
+ let mtdQ=0;const mtdShop={};for(let i=1;i<=+day.slice(-2);i++){const m=dayMap(mo+'-'+String(i).padStart(2,'0'));for(const [c,q] of Object.entries(m))if(fset.has(c)){mtdQ+=q;mtdShop[c]=(mtdShop[c]||0)+q}}
+ const elapsed=+day.slice(-2),mtdArea=[...new Set(focus.map(x=>x.area))].map(a=>{const l=focus.filter(x=>x.area===a),tg=l.reduce((t,x)=>t+(tgt.get(x.code)||0),0)*elapsed,ac=l.reduce((t,x)=>t+(mtdShop[x.code]||0),0);return {name:a,tg,ac,ach:tg?ac/tg*100:null,ns:l.filter(x=>!(mtdShop[x.code]||0)).length}}).filter(r=>r.tg>0).sort((x,y)=>(y.ach??-1)-(x.ach??-1)),mtdTg=total.target*elapsed,botToday=areas.filter(r=>r.actual>0).sort((x,y)=>(x.ach??0)-(y.ach??0)).slice(0,3);
  const monthT=total.target*nd,leftD=nd-+day.slice(-2),needD=leftD>0?Math.max(0,monthT-mtdQ)/leftD:null;
  const prevNS=prevMap?focus.filter(x=>!(prevMap[x.code]||0)).length:null;
  const rAch=(g,m)=>{const l=focus.filter(x=>regionOf(x.area)===g),tt=l.reduce((t,x)=>t+(tgt.get(x.code)||0),0);return tt?l.reduce((t,x)=>t+(m[x.code]||0),0)/tt*100:0};
@@ -1865,10 +1866,15 @@ function a08BoardPage(){
  pov.push(F.areas.length?'ค่าเฉลี่ยภาพรวมวันนี้อยู่ที่ '+p1(F.bench)+' มี '+F.areas.length+' Area ที่ยังตามหลัง ('+F.areas.map(r=>sn(r.name)).join(', ')+') รวมสาขาที่ต่ำกว่าค่าเฉลี่ยทั้งหมด '+fmt(belowN)+' สาขา หรือ '+(focus.length?Math.round(belowN/focus.length*100):0)+(A8ALL()?'% ของสาขา':'% ของสาขาที่มีเป้า'):'ทุก Area ทำได้ตั้งแต่ค่าเฉลี่ยภาพรวม '+p1(F.bench)+' ขึ้นไป');
  pov.push((over?over[0]+' แซงขึ้นมาเหนือ '+over[1]+' ในวันนี้':leadReg?leadReg+' ยังยืนหนึ่งของวัน':'')+(leadA.length?' (นำโดย '+leadA.map(r=>sn(r.name)+' '+p1(r.ach)).join(', ')+')':'')+' · สาขาที่ยังไม่เปิดบิลวันนี้ '+fmt(total.noSale)+' สาขา'+(prevNS!=null?' จากเมื่อวานทั้งวัน '+fmt(prevNS)+' สาขา':''));
  if(belowN)pov.push('โอกาสเพิ่มยอด: ถ้าสาขาที่ต่ำกว่าค่าเฉลี่ยปิดเพิ่มได้สาขาละ 1 เครื่อง ยอดวันนี้จะขึ้นอีก '+fmt(belowN)+' เครื่อง เป็น '+p1(upAch)+' ของเป้า และในกลุ่มนี้ยังมี Stock รอขาย '+fmt(belowStock)+' เครื่อง');
- const sms=['📊 Galaxy A08 4G (4/64GB) | Daily Update','🗓 '+thS(day)+' · '+tm+' น.'+(filt.length?' · '+filt.join(' · '):''),'📌 ภาพรวม '+fmt(total.actual)+'/'+nn(total.target)+' เครื่อง ('+p1(total.ach)+') · Store Nosales '+fmt(total.noSale)+'/'+fmt(total.shops)+(A8ALL()?'':' (มีเป้า '+fmt(total.tgNoSale)+')'),'',
+ const sms=['📊 Galaxy A08 4G (4/64GB) | Daily Update','🗓 '+thS(day)+' · '+tm+' น.'+(filt.length?' · '+filt.join(' · '):''),'📌 ภาพรวม '+fmt(total.actual)+'/'+fmt(Math.ceil(total.target-1e-9))+' เครื่อง ('+p1(total.ach)+') · Store Nosales '+fmt(total.noSale)+'/'+fmt(total.shops)+(A8ALL()?'':' (มีเป้า '+fmt(total.tgNoSale)+')'),'',
   '🔵 Region',...regs.map(r=>'• '+r.name+' '+p1(r.ach)+' | Store Nosales '+fmt(r.noSale)+' สาขา'),'',
   '⭐ Top Area วันนี้',...(top.length?top.map((r,i)=>['①','②','③'][i]+' '+sn(r.name)+' '+p1(r.ach)+' | Store Nosales '+fmt(r.noSale)+' สาขา'):['• ยังไม่มี Area ที่มียอด']),'',
+  '⚠️ BOTTOM 3',...(botToday.length?botToday.map(r=>'🔻 '+sn(r.name)+' '+p1(r.ach)+' | Store Nosales '+fmt(r.noSale)+' สาขา'):['• —']),'',
   '⚠️ Area No sales ('+zero.length+')',...(zero.length?zero.map(r=>'• '+sn(r.name)+' | Store Nosales '+fmt(r.noSale)+' สาขา'):['• ทุก Area มียอดแล้ว']),'',
+  '━━━━━━━━━━━━━━','📆 ยอดสะสม (1–'+elapsed+' '+new Date(day+'T00:00:00Z').toLocaleDateString('th-TH',{month:'short',timeZone:'UTC'})+')',
+  '🎯 Target : '+fmt(Math.ceil(mtdTg-1e-9))+' เครื่อง','✅ Actual : '+fmt(mtdQ)+' เครื่อง','📈 %Ach : '+p1(mtdTg?mtdQ/mtdTg*100:null)+'  (Gap '+(mtdQ-Math.ceil(mtdTg-1e-9)>=0?'+':'')+fmt(mtdQ-Math.ceil(mtdTg-1e-9))+')','',
+  '🏆 TOP 3 (%Ach สะสม)',...mtdArea.slice(0,3).map((r,i)=>['🥇','🥈','🥉'][i]+' '+r.name+' : '+p1(r.ach)),'',
+  '⚠️ BOTTOM 3 (%Ach สะสม)',...mtdArea.slice(-3).map((r,i,a)=>'🔻 '+(mtdArea.length-a.length+i+1)+'. '+r.name+' : '+p1(r.ach)+' | Store Nosale '+fmt(r.ns)+' สาขา'),'',
   '🎯 Area ต่ำกว่าค่าเฉลี่ย ('+p1(F.bench)+')',...(F.areas.length?F.areas.map(r=>'• '+sn(r.name)+' '+p1(r.ach)+' | ต่ำกว่าค่าเฉลี่ย '+r.below.length+'/'+r.shopsIn.length+' สาขา'):['• ไม่มี']),'',
   '📝',...pov.map(x=>'- '+x)].join('\n');
  return `<section class="panel areasum a8board"><div class="as-tools">${picker}<button data-areasum-capture>เต็มจอสำหรับแคป</button><button data-print>พิมพ์ / PDF</button></div>
