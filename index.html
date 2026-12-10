@@ -1989,8 +1989,8 @@ function a08BattlePage(){
  const thd=d=>new Date(d+'T00:00:00Z').toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'UTC'});
  const hm=t=>(t||'—').replace(':','.');
  const sg=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v));
- const dayHead=bDays.map((d,i)=>`<th class="${i===di?'bt-now':''}">Day ${i+1}<small>${thd(d)}</small></th>`).join('');
- const dayCells=r=>bDays.map((d,i)=>i>di?'<td class="a8-muted">·</td>':`<td class="${i===di?'bt-now':''}${r.byDay[i]?'':' a8-zero'}">${fmt(r.byDay[i])}</td>`).join('');
+ const dayHead=past.map((d,i)=>`<th class="${i===di?'bt-now':''}">Day ${i+1}<small>${thd(d)}</small></th>`).join('');
+ const dayCells=r=>past.map((d,i)=>`<td class="${i===di?'bt-now':''}${r.byDay[i]?'':' a8-zero'}">${fmt(r.byDay[i])}</td>`).join('');
  const row=(r,first)=>`${first}<td>${fmt(r.tgD)}</td>${dayCells(r)}<td><b>${fmt(r.act)}</b></td><td>${fmt(r.tg4)}</td><td class="a8-ach ${lvl(r.ach)}">${p1(r.ach)}</td><td class="${r.gap<0?'a8-neg':r.gap>0?'a8-pos':''}">${sg(r.gap)}</td><td class="a8-nsv"><b>${fmt(r.nsT)}</b><small>/ ${fmt(r.shops)}</small></td>`;
  const head=f=>`<thead><tr>${f}<th>Target<small>/ day</small></th>${dayHead}<th>Actual<small>สะสม Battle</small></th><th>Target<small>4 วัน</small></th><th>%Ach<small>4 วัน</small></th><th>Gap<small>vs Target 4 วัน</small></th><th class="a8-ns">Store<small>No Sale วันนี้</small></th></tr></thead>`;
  const selA=areaList.includes(state.btArea)?state.btArea:'',stk=(B.stock&&B.stock.shops)||{};
