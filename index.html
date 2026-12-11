@@ -1875,6 +1875,7 @@ function a08BoardPage(){
   '⚠️ Area No sales ('+zero.length+')',...(zero.length?zero.map(r=>'• '+sn(r.name)+' | Store Nosales '+fmt(r.noSale)+' สาขา'):['• ทุก Area มียอดแล้ว']),'',
   '━━━━━━━━━━━━━━','📆 MTD 1–'+elapsed+' (วันที่ '+elapsed+'/'+nd+')',
   '📌 สะสม '+fmt(mtdQ)+'/'+fmt(Math.ceil(monthT-1e-9))+' เครื่อง ('+p1(monthT?mtdQ/monthT*100:null)+')',
+  '🚀 Runrate : '+fmt(Math.round(mtdQ/elapsed*nd))+' เครื่อง ('+p1(monthT?mtdQ/elapsed*nd/monthT*100:null)+')',
   '🎯 Gap : ต้องทำอีก '+fmt(Math.max(0,Math.ceil(monthT-1e-9)-mtdQ))+' เครื่อง'+(leftD>0?' · เฉลี่ย '+fmt(Math.ceil(needD-1e-9))+'/วัน (เหลือ '+leftD+' วัน)':''),'',
   '🏆 TOP 3 (%Ach เดือน)',...mtdArea.slice(0,3).map((r,i)=>['🥇','🥈','🥉'][i]+' '+r.name+' : '+p1(r.ach)),'',
   '⚠️ BOTTOM 3 (%Ach เดือน)',...mtdArea.slice(-3).map((r,i,a)=>'🔻 '+(mtdArea.length-a.length+i+1)+'. '+r.name+' : '+p1(r.ach)+' | Store Nosale '+fmt(r.ns)+' สาขา'),'',
