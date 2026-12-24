@@ -1871,8 +1871,8 @@ function a08BoardPage(){
  if(belowN)pov.push('โอกาสเพิ่มยอด: ถ้าสาขาที่ต่ำกว่าค่าเฉลี่ยปิดเพิ่มได้สาขาละ 1 เครื่อง ยอดวันนี้จะขึ้นอีก '+fmt(belowN)+' เครื่อง เป็น '+p1(upAch)+' ของเป้า และในกลุ่มนี้ยังมี Stock รอขาย '+fmt(belowStock)+' เครื่อง');
  const sms=['📊 Galaxy A08 4G (4/64GB) | Daily Update','🗓 '+thS(day)+' · '+tm+' น.'+(filt.length?' · '+filt.join(' · '):''),'📌 ภาพรวม '+fmt(total.actual)+'/'+fmt(Math.ceil(total.target-1e-9))+' เครื่อง ('+p1(total.ach)+') · Store Nosales '+fmt(total.noSale)+'/'+fmt(total.shops)+(A8ALL()?'':' (มีเป้า '+fmt(total.tgNoSale)+')'),'',
   '🔵 Region',...regs.map(r=>'• '+r.name+' '+p1(r.ach)+' | Store Nosales '+fmt(r.noSale)+' สาขา'),'',
-  '⭐ Top Area วันนี้',...(top.length?top.map((r,i)=>['①','②','③'][i]+' '+sn(r.name)+' '+p1(r.ach)+' | Store Nosales '+fmt(r.noSale)+' สาขา'):['• ยังไม่มี Area ที่มียอด']),'',
-  '⚠️ BOTTOM 3',...(botToday.length?botToday.map(r=>'🔻 '+sn(r.name)+' '+p1(r.ach)+' | Store Nosales '+fmt(r.noSale)+' สาขา'):['• —']),'',
+  '⭐ Top Area วันนี้',...(top.length?top.map((r,i)=>['①','②','③'][i]+' '+sn(r.name)+' '+p1(r.ach)):['• ยังไม่มี Area ที่มียอด']),'',
+  '⚠️ BOTTOM 3',...(botToday.length?botToday.map(r=>'🔻 '+sn(r.name)+' '+p1(r.ach)):['• —']),'',
   '⚠️ Area No sales ('+zero.length+')',...(zero.length?zero.map(r=>'• '+sn(r.name)+' | Store Nosales '+fmt(r.noSale)+' สาขา'):['• ทุก Area มียอดแล้ว']),'',
   '━━━━━━━━━━━━━━','📆 MTD 1–'+elapsed+' (วันที่ '+elapsed+'/'+nd+')',
   '📌 สะสม '+fmt(mtdQ)+'/'+fmt(Math.ceil(monthT-1e-9))+' เครื่อง ('+p1(monthT?mtdQ/monthT*100:null)+')',
