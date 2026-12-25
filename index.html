@@ -1814,12 +1814,15 @@ function a08NoSalesPage(all){
 <p class="a8-note">รายชื่อสาขาตาม ${esc(IX.file||'Index shop')} (บริษัท WW ไม่รวม TenTen, Shop Service และสาขาปิด/Renovate ${fmt(IX.shops.length)} สาขา) · ยอด${all?(mode==='d'?'รายวัน':'สะสม')+'จาก Data refresh SS + TSM (อัปเดตเมื่อกด Refresh-TSM / Update)':mode==='d'?'รายวันจาก TSM Manual':'สะสมจาก Data refresh SS + TSM Manual'} เฉพาะ ${all?'GALAXY A08 4G ทุกความจุ (4/64 + 4/128GB)':'GALAXY A08 4G 4/64GB'} · No Sales = ยังไม่มียอดในช่วงที่เลือก · Stock ${SL} ณ ${all?esc((D.stockDate||'')+' '+(D.stockTime||'').slice(11)):B.stock?esc(B.stock.date+' '+B.stock.time):'—'} · เป้า A08 จาก ${esc((B.targets||{}).file||'—')}</p>
 <div class="ap-sms"><div class="ap-sms-head"><h3 class="ap-h3">SMS Store No Sales <small>${mode==='d'?'รายวัน':'รายเดือน'} · คัดลอกไปส่งต่อได้ทันที</small></h3><button data-areasum-copy>คัดลอกข้อความ</button><span class="ap-copy-status"></span></div><textarea class="ap-sms-text" readonly rows="${sms.split('\n').length+1}">${esc(sms)}</textarea></div></div></section>`;
 }
+const A8_DAY_TG=[{from:['2026-12','26'].join('-'),to:['2026-12','31'].join('-'),total:250}];
+function a8DayFactor(day,base){const o=A8_DAY_TG.find(x=>day>=x.from&&day<=x.to);return o&&base>0?o.total/base:1}
+function a8DayTgNote(day){const o=A8_DAY_TG.find(x=>day>=x.from&&day<=x.to);return o?`<p class="sfb-warn">🎯 เป้ารายวัน ${thDate(o.from,{day:'numeric',month:'short'})} – ${thDate(o.to,{day:'numeric',month:'short'})} ปรับเป็น <b>${fmt(o.total)} เครื่อง/วัน</b> (กระจายให้แต่ละสาขาตามสัดส่วนเป้าเดิม) · เป้าทั้งเดือนยังเป็น 5,000 เครื่อง</p>`:''}
 function a08BoardPage(){
  const B=D.a08Board;
  if(!B||!B.days||!Object.keys(B.days).length)return '<section class="panel"><p class="empty">ยังไม่มีข้อมูล A08 Daily Board · ต้องอัปเดตจากไฟล์ Data Tsm Manual</p></section>';
  const days=Object.keys(B.days).sort(),day=days.includes(state.a08Day)?state.a08Day:days[days.length-1],rec=B.days[day];
  const mo=day.slice(0,7),nd=new Date(Date.UTC(+mo.slice(0,4),+mo.slice(5,7),0)).getUTCDate();
- const tgt=new Map();const T4=B.targets&&B.targets.month===mo?B.targets:null;if(T4){for(const [code,q] of Object.entries(T4.shops))if(q>0)tgt.set(code,q/nd)}else for(const [m,code,model,q] of D.targets)if(m===mo&&model==='GALAXY A08 4G'&&q>0)tgt.set(code,(tgt.get(code)||0)+q/nd);
+ const tgt=new Map();const T4=B.targets&&B.targets.month===mo?B.targets:null;if(T4){for(const [code,q] of Object.entries(T4.shops))if(q>0)tgt.set(code,q/nd)}else for(const [m,code,model,q] of D.targets)if(m===mo&&model==='GALAXY A08 4G'&&q>0)tgt.set(code,(tgt.get(code)||0)+q/nd);const tgtB=new Map(tgt),f8=a8DayFactor(day,[...tgtB.values()].reduce((a,b)=>a+b,0));if(f8!==1)for(const [k,v] of tgt)tgt.set(k,v*f8);
  const region=$('#region').value,areaF=$('#area').value,type=$('#type').value,pcF=$('#pc').value;
  const focus=(INDEX_SHOPS.size?[...INDEX_SHOPS]:[...tgt.keys()]).filter(c=>shops.has(c)&&!NO_SALES_EXCLUDE.has(c)).map(c=>shops.get(c)).filter(s=>(!region||regionOf(s.area)===region)&&(!areaF||s.area===areaF)&&(!type||s.type===type)&&(!pcF||(s.pc[mo]||'')===pcF));
  const stock=B.stock?B.stock.shops:{},sales=rec.sales||{};
@@ -1854,10 +1857,10 @@ function a08BoardPage(){
  const nn=v=>Math.abs(v-Math.round(v))<0.05?fmt(Math.round(v)):t1(v),tm=(rec.time||'—').replace(':','.');
  const fset=new Set(focus.map(x=>x.code)),dayMap=d=>d<=(R0.asOf||'')?(R0.days[d]||{}):((B.days[d]&&B.days[d].sales)||{});
  let mtdQ=0;const mtdShop={};for(let i=1;i<=+day.slice(-2);i++){const m=dayMap(mo+'-'+String(i).padStart(2,'0'));for(const [c,q] of Object.entries(m))if(fset.has(c)){mtdQ+=q;mtdShop[c]=(mtdShop[c]||0)+q}}
- const elapsed=+day.slice(-2),mtdArea=[...new Set(focus.map(x=>x.area))].map(a=>{const l=focus.filter(x=>x.area===a),tg=l.reduce((t,x)=>t+(tgt.get(x.code)||0),0)*nd,ac=l.reduce((t,x)=>t+(mtdShop[x.code]||0),0);return {name:a,tg,ac,ach:tg?ac/tg*100:null,ns:l.filter(x=>!(mtdShop[x.code]||0)).length}}).filter(r=>r.tg>0).sort((x,y)=>(y.ach??-1)-(x.ach??-1)),mtdTg=total.target*elapsed,botToday=areas.filter(r=>r.actual>0).sort((x,y)=>(x.ach??0)-(y.ach??0)).slice(0,3);
- const monthT=total.target*nd,leftD=nd-+day.slice(-2),needD=leftD>0?Math.max(0,monthT-mtdQ)/leftD:null;
+ const elapsed=+day.slice(-2),mtdArea=[...new Set(focus.map(x=>x.area))].map(a=>{const l=focus.filter(x=>x.area===a),tg=l.reduce((t,x)=>t+(tgtB.get(x.code)||0),0)*nd,ac=l.reduce((t,x)=>t+(mtdShop[x.code]||0),0);return {name:a,tg,ac,ach:tg?ac/tg*100:null,ns:l.filter(x=>!(mtdShop[x.code]||0)).length}}).filter(r=>r.tg>0).sort((x,y)=>(y.ach??-1)-(x.ach??-1)),mtdTg=total.target*elapsed,botToday=areas.filter(r=>r.actual>0).sort((x,y)=>(x.ach??0)-(y.ach??0)).slice(0,3);
+ const monthT=focus.reduce((t,x)=>t+(tgtB.get(x.code)||0),0)*nd,leftD=nd-+day.slice(-2),needD=leftD>0?Math.max(0,monthT-mtdQ)/leftD:null;
  const prevNS=prevMap?focus.filter(x=>!(prevMap[x.code]||0)).length:null;
- const rAch=(g,m)=>{const l=focus.filter(x=>regionOf(x.area)===g),tt=l.reduce((t,x)=>t+(tgt.get(x.code)||0),0);return tt?l.reduce((t,x)=>t+(m[x.code]||0),0)/tt*100:0};
+ const rAch=(g,m)=>{const l=focus.filter(x=>regionOf(x.area)===g),tt=l.reduce((t,x)=>t+(tgtB.get(x.code)||0),0);return tt?l.reduce((t,x)=>t+(m[x.code]||0),0)/tt*100:0};
  let over=null;if(prevMap)for(const r1 of regs)for(const r2 of regs)if(r1!==r2&&rAch(r1.name,sales)>rAch(r2.name,sales)&&rAch(r1.name,prevMap)<rAch(r2.name,prevMap)&&(!over||rAch(r1.name,sales)>rAch(over[0],sales)))over=[r1.name,r2.name];
  const leadReg=over?over[0]:[...regs].sort((x,y)=>(y.ach??-1)-(x.ach??-1))[0]?.name,leadA=areas.filter(r=>regionOf(r.name)===leadReg&&r.actual>0).slice(0,2);
  const fRows=focus.map(x=>{const tg=tgt.get(x.code)||0,ac=sales[x.code]||0;return {code:x.code,name:x.name,area:x.area,stock:stock[x.code]||0,actual:ac,target:tg,pct:tg>0?ac/tg*100:null}});
@@ -1884,7 +1887,7 @@ function a08BoardPage(){
   '📝',...pov.map(x=>'- '+x)].join('\n');
  return `<section class="panel areasum a8board"><div class="as-tools">${picker}<button data-areasum-capture>เต็มจอสำหรับแคป</button><button data-print>พิมพ์ / PDF</button></div>
 <div class="as-sheet"><div class="a8-layout"><figure class="a8-aw"><img src="${A08_AW}" alt="Galaxy A08 ราคาพิเศษ เริ่มต้น 1,299 บาท"><figcaption><b>Galaxy A08 4G 4/64GB</b>ราคาออกเครื่องเริ่มต้น 1,299.- จาก 5,999.- · 16 พ.ย. – 31 ธ.ค. 69</figcaption></figure>
-<div class="a8-main"><div class="a8-banner"><div><p class="a8-logo">SAMSUNG</p><h2>Galaxy A08 4/64GB · Daily Monitor <span>${fmt(total.shops)} สาขา${A8ALL()?'':' · มีเป้า '+fmt(total.tgShops)}</span></h2><p>Data as of ${asOf}${filt.length?' · '+esc(filt.join(' · ')):''}</p></div><div class="a8-stamp"><small>UPDATED</small><b>${esc((rec.time||'').replace(':','.'))} น.</b></div></div>
+<div class="a8-main"><div class="a8-banner"><div><p class="a8-logo">SAMSUNG</p><h2>Galaxy A08 4/64GB · Daily Monitor <span>${fmt(total.shops)} สาขา${A8ALL()?'':' · มีเป้า '+fmt(total.tgShops)}</span></h2><p>Data as of ${asOf}${filt.length?' · '+esc(filt.join(' · ')):''}</p></div><div class="a8-stamp"><small>UPDATED</small><b>${esc((rec.time||'').replace(':','.'))} น.</b></div></div>${a8DayTgNote(day)}
 <p class="a8-sec"><span class="a8-model">Galaxy A08 4G 4/64GB</span>BY REGION</p>${regTable}<div class="a8-gap"></div><p class="a8-sec"><span class="a8-model">Galaxy A08 4G 4/64GB</span>AREA RANKING</p>${areaTable}<div class="a8-legend"><span><i style="background:#1428a0"></i>%Ach ≥ 100%</span><span><i style="background:#3b82f6"></i>80–99.9%</span><span><i style="background:#bfd6fe"></i>50–79.9%</span><span><i style="background:#e3edfd"></i>&lt; 50%</span><span><i style="background:#fdecee"></i>ยังไม่มียอด</span><span>แถบ No Sale = % สาขาที่ยังไม่มียอด (แดงเมื่อ ≥ 90%)</span></div>
 <div class="a8-focussec areasum"><div class="as-tools"><button data-areasum-capture>เต็มจอสำหรับแคป Focus</button></div><div class="as-sheet">${a8FocusTable(F,{label:FL,title:FT})}</div></div>
 ${a8BranchSection(focus.map(x=>{const tg=tgt.get(x.code)||0,ac=sales[x.code]||0;return {code:x.code,name:x.name,area:x.area,pc:x.pc[mo],target:tg,actual:ac,stock:stock[x.code]||0,ach:tg>0?ac/tg*100:null,diff:ac-tg,noTG:!(tg>0)}}),{achLabel:'%Ach',noTGCells:r=>`<td>—</td><td class="${r.actual?'':'a8-zero'}">${fmt(r.actual)}</td><td>—</td><td>—</td>`,title:'Galaxy A08 4/64GB · Daily · '+asOf+' · '+(rec.time||'').replace(':','.')+' น. · Target รายวัน',heads:'<th>Target<small>เป้ารายวัน</small></th><th>Actual<small>วันนี้</small></th><th>%Ach</th><th>Diff</th>',cells:(r,lvl)=>`<td>${cu(r.target)}</td><td class="${r.actual?'':'a8-zero'}">${fmt(r.actual)}</td><td class="a8-ach ${lvl(r.ach)}">${p1(r.ach)}</td>${dCell(r)}`})}
@@ -2211,7 +2214,7 @@ function a08Intraday(){
  if(!day)return '';
  const rounds=RD[day]||{},keys=Object.keys(rounds).sort();
  const mo=day.slice(0,7),nd=new Date(Date.UTC(+mo.slice(0,4),+mo.slice(5,7),0)).getUTCDate();
- const tgt=new Map(),T4=B.targets&&B.targets.month===mo?B.targets:null;if(T4)for(const [c,q] of Object.entries(T4.shops))if(q>0)tgt.set(c,q/nd);
+ const tgt=new Map(),T4=B.targets&&B.targets.month===mo?B.targets:null;if(T4)for(const [c,q] of Object.entries(T4.shops))if(q>0)tgt.set(c,q/nd);{const f8=a8DayFactor(day,[...tgt.values()].reduce((a,b)=>a+b,0));if(f8!==1)for(const [k,v] of tgt)tgt.set(k,v*f8)}
  const region=$('#region').value,areaF=$('#area').value,type=$('#type').value,pcF=$('#pc').value;
  const focus=(INDEX_SHOPS.size?[...INDEX_SHOPS]:[...tgt.keys()]).filter(c=>shops.has(c)&&!NO_SALES_EXCLUDE.has(c)).map(c=>shops.get(c)).filter(s=>(!region||regionOf(s.area)===region)&&(!areaF||s.area===areaF)&&(!type||s.type===type)&&(!pcF||(s.pc[mo]||'')===pcF));
  const F=new Set(focus.map(s=>s.code)),TGd=focus.reduce((t,s)=>t+(tgt.get(s.code)||0),0);
