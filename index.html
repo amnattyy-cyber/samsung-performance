@@ -2088,8 +2088,8 @@ function sfBoostPage(){
  if(CP){const PK=CP.periods,MD={'S26 FE':'Galaxy S26 FE','A57':'Galaxy A57','A37':'Galaxy A37'};
   const okA=a=>D.areas.includes(a),sh=c=>shopOf(c);
   const agg=(f)=>{const o={};for(const [p] of PK)o[p]={s:0,f:0};for(const [p,c,m,v] of CP.sale){const x=sh(c);if(x&&okA(x.area)&&f(x,m))o[p].s+=v}for(const [p,c,m,v] of CP.sf){const x=sh(c);if(x&&okA(x.area)&&f(x,m))o[p].f+=v}return o};
-  const pc=(o,p)=>o[p].s?o[p].f/o[p].s*100:null,pd=(v,d)=>(v/d).toLocaleString('en-US',{maximumFractionDigits:1,minimumFractionDigits:1});
-  const dlt=(a,b,u)=>{if(a==null||b==null)return '—';if(Math.abs(b-a)<0.05)b=a;return `<span class="${b-a>0.05?'sfb-up':b-a<-0.05?'sfb-dn':''}">${b-a>0?'▲ +':b-a<0?'▼ ':''}${(b-a).toLocaleString('en-US',{maximumFractionDigits:1,minimumFractionDigits:1})}${u}</span>`};
+  const pc=(o,p)=>o[p].s?o[p].f/o[p].s*100:null,pd=(v,d)=>fmt(Math.round(v/d)),p1=v=>v==null?'—':Math.round(v)+'%';
+  const dlt=(a,b,u)=>{if(a==null||b==null)return '—';const v=Math.round(b)-Math.round(a);return `<span class="${v>0?'sfb-up':v<0?'sfb-dn':''}">${v>0?'▲ +':v<0?'▼ ':''}${v}${u}</span>`};
   const row=(n,o,cls='')=>{const d=Object.fromEntries(PK.map(([p,,,,dd])=>[p,dd]));return `<tr class="${cls}"><td class="a8-left"><b>${n}</b></td>${PK.map(([p])=>`<td class="sfb-g">${fmt(o[p].s)}<small class="bt-code">${pd(o[p].s,d[p])}/วัน</small></td><td class="sfb-sf"><b>${fmt(o[p].f)}</b><small class="bt-code">${pd(o[p].f,d[p])}/วัน</small></td><td>${p1(pc(o,p))}</td>`).join('')}<td>${dlt(pc(o,'P2'),pc(o,'P3'),' pp')}</td><td>${dlt(o.P2.f/d.P2,o.P3.f/d.P3,'')}</td></tr>`};
   const head=f=>`<thead><tr><th class="a8-left" rowspan="2">${f}</th>${PK.map(([p,l,,,dd,t])=>`<th colspan="3" class="sfb-mh">${l} <small>(${dd} วัน · ${t})</small></th>`).join('')}<th colspan="2" class="sfb-mh sfb-mt">ช่วง Incentive vs 1–14 ธ.ค.</th></tr><tr class="sfb-sub">${PK.map(()=>'<th>ยอดขาย</th><th>SF+</th><th>% SF+</th>').join('')}<th>% SF+</th><th>SF+/วัน</th></tr></thead>`;
   const all=agg(()=>1);
